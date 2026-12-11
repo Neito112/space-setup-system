@@ -1,0 +1,22 @@
+{
+ "name": "Tên ngắn",
+ "slug": "muc-moi",
+ "space": "tên Space đã xác nhận chứa việc này",
+ "dau_muc": "Đầu mục",
+ "preview": "logo hoặc ảnh preview thật",
+ "open": "ấn thẻ mở ngay nội dung",
+ "topbar": [
+  "quay lại",
+  "tiến tới",
+  "trang đầu",
+  "đường dẫn"
+ ],
+ "check_live": [
+  "desktop",
+  "mobile",
+  "trang sâu nhất",
+  "quay lại",
+  "tiến tới",
+  "trang đầu"
+ ]
+}

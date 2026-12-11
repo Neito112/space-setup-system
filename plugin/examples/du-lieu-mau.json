@@ -1,0 +1,52 @@
+{
+ "setup": {
+  "confirmed": true,
+  "confirmed_names": [
+   "Mục mẫu"
+  ]
+ },
+ "spaces": [
+  {
+   "name": "Mục mẫu",
+   "slug": "muc-mau",
+   "heads": [
+    {
+     "name": "Đầu mục mẫu",
+     "items": [
+      {
+       "name": "Việc có nội dung riêng",
+       "kind": "content",
+       "children": []
+      },
+      {
+       "name": "Việc chứa việc con",
+       "kind": "children",
+       "children": [
+        {
+         "name": "Việc con 1",
+         "kind": "content",
+         "children": []
+        },
+        {
+         "name": "Việc con 2",
+         "kind": "content",
+         "children": []
+        }
+       ]
+      },
+      {
+       "name": "Tài liệu dài",
+       "kind": "document",
+       "children": []
+      },
+      {
+       "name": "Slide hoặc PDF",
+       "kind": "pager",
+       "children": []
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
