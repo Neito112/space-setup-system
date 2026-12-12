@@ -79,3 +79,14 @@ Chi tiết khung và các loại trang: `templates/FRAME.md`. Luồng setup đ�
 ## Ví dụ minh họa
 
 `plugin/examples/du-lieu-mau.json` chỉ là ví dụ để thấy dữ liệu vào khung trông thế nào. Tên mục trong ví dụ không phải mặc định và không được tạo cho người dùng mới nếu họ không chọn.
+
+## Bộ não thứ hai: Space là mặt xem trực tiếp
+
+Mỗi hệ Space dựng từ template này kèm một bộ não thứ hai: vault ghi chú markdown (Obsidian) là nơi đội ghi trạng thái duy nhất, Space là mặt xem trực tiếp đồng bộ từ vault để người dùng xem thay vì mở Obsidian.
+
+- Khu xem bộ não thứ hai đặt trong một Space đã xác nhận (đầu mục mở thẳng, ít lớp nhất, không tạo Space riêng nếu không thật cần): mục lục ghi chú theo nhóm, tìm kiếm toàn văn, ấn ghi chú đọc toàn văn ngay trong Space, wikilink bấm đi được, quay lại đúng chỗ. Mở ghi chú thấy bảng tóm tắt trước, toàn văn ở dưới.
+- Trang việc/dự án hiện khối bảng tóm tắt lấy từ ghi chú vault tương ứng: trạng thái hiện tại, việc đang làm, còn nợ/chờ quyết, quyết định gần nhất, lỗi đang mở, mốc gần nhất, kèm tên ghi chú nguồn và thời điểm cập nhật. Phần tóm tắt nào dùng bảng biểu được thì dùng bảng.
+- Mọi việc mới qua chat và việc cũ đang vận hành đều hệ thống cấu trúc: một ghi chú chuẩn trong vault theo `templates/brain/mau-ghi-chu-du-an.md` + một trang tóm tắt trong Space; đội tự tạo khi phân loại, không nút tạo trong Space. File log/code đầy đủ phía sau trong thư mục dự án; log/code không hiển thị trong Space, chỉ ghi đường dẫn trong ghi chú vault. Người dùng chỉ xem bảng tóm tắt.
+- Đồng bộ: `templates/brain/sync.py` + `mapping.json` (mẫu `mapping.example.json`, `viewer_space` là Space chứa khu xem bộ não thứ hai) sinh payload, quét secret theo dòng trước khi đẩy (dòng dính mật khẩu/token/khóa/OTP bị chặn, ghi log), chỉ đẩy khi nội dung đổi qua action lưu bản chụp của Space, chạy lịch định kỳ im lặng khi không đổi.
+- Tool tra cứu cho đội: `templates/brain/brain.py` (`list`, `search <từ khóa>`, `get <tên việc>`, `status`, `--full` khi thật cần) ra đúng bảng tóm tắt, tiết kiệm thời gian và token; bước tra cứu đầu tiên của mọi việc là chạy tool này thay vì đọc cả vault.
+- Template không mang ghi chú, tên việc hay dữ liệu của người dùng trước; vault và mapping của người cài mới bắt đầu trống theo cấu trúc của họ.

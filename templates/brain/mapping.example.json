@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "vault": "~/workspace/second-brain",
+  "viewer_space": "muc-xem-bo-nao",
+  "projects": {
+    "viec-mau": {"note": "02-du-an/viec-mau", "space": "muc-cong-viec"}
+  },
+  "aliases": {}
+}
