@@ -11,7 +11,12 @@ spec.loader.exec_module(sync)
 HASH = "ac846b478a84fdf991a2637f284280bcd55823c5196d7282a82de6b8b976cae9"
 CASES = [
     # (dòng, có phải secret không)
+    # Ba ca bắt buộc: commit hash qua, hash payload qua, token giả bị chặn
+    ("- Deploy: commit GitHub 0aaf0d6d54954c504ffc748d56a86f635ce29f1b, live nhận mã mới", False),
     (f"- Hiện tại: móc nối payload (13 dự án, hash {HASH})", False),
+    ("token: abcdef1234567890", True),
+    ("commit: 0aaf0d6d54954c504ffc748d56a86f635ce29f1b", False),
+    (f"SHA {HASH}", False),
     (f"- Móc nối: hash `{HASH}`, generated_at `2026-12-12`", False),
     (f"sha256: {HASH}", False),
     ("token: abcdef1234567890", True),

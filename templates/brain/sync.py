@@ -32,11 +32,13 @@ SECRET_RES = [
 ]
 B64_RE = re.compile(r"[A-Za-z0-9+/]{40,}={0,2}")
 LOG_CODE_RE = re.compile(r"^- Log và code:")
-# Hash ghi nhãn rõ ràng (hash/sha256/sha1/md5 + chuỗi hex) là dấu vân tay nội dung,
-# không phải secret: gỡ đúng cụm đó trước khi quét, phần còn lại của dòng vẫn bị quét.
+# Hash/commit ghi nhãn rõ ràng (hash/sha/commit + chuỗi hex) là dấu vân tay
+# nội dung hoặc mã commit công khai, không phải secret: gỡ đúng cụm đó trước
+# khi quét, phần còn lại của dòng vẫn bị quét (token/mật khẩu kèm theo vẫn chặn).
 LABELED_HASH_RE = re.compile(
-    r"(?i)\b(?:hash|sha-?256|sha-?1|md5)\b\s*[:=]?\s*[\"'`]?"
-    r"[0-9a-f]{32,128}\b[\"'`]?")
+    r"(?i)\b(?:commit(?:\s+(?:github|gitlab))?(?:\s+(?:hash|sha))?"
+    r"|hash|sha(?:-?256|-?1)?|md5)\b\s*[:=]?\s*[\"'`]?"
+    r"[0-9a-f]{7,128}\b[\"'`]?")
 
 def is_secret(line):
     line = LABELED_HASH_RE.sub(" ", line)
