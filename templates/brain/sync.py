@@ -32,8 +32,14 @@ SECRET_RES = [
 ]
 B64_RE = re.compile(r"[A-Za-z0-9+/]{40,}={0,2}")
 LOG_CODE_RE = re.compile(r"^- Log và code:")
+# Hash ghi nhãn rõ ràng (hash/sha256/sha1/md5 + chuỗi hex) là dấu vân tay nội dung,
+# không phải secret: gỡ đúng cụm đó trước khi quét, phần còn lại của dòng vẫn bị quét.
+LABELED_HASH_RE = re.compile(
+    r"(?i)\b(?:hash|sha-?256|sha-?1|md5)\b\s*[:=]?\s*[\"'`]?"
+    r"[0-9a-f]{32,128}\b[\"'`]?")
 
 def is_secret(line):
+    line = LABELED_HASH_RE.sub(" ", line)
     if any(r.search(line) for r in SECRET_RES):
         return True
     for tok in B64_RE.findall(line):
@@ -149,9 +155,39 @@ def main():
             return 1
         n = notes[nid]
         entry = {"key": key, "note_id": nid, "note_path": n["path"],
-                 "note_title": n["title"], "updated": n["updated"]}
+                 "note_title": n["title"], "updated": n["updated"],
+                 "space": cfg["space"], "mang": cfg.get("mang", cfg["space"]),
+                 "dau_muc": cfg.get("dau_muc", "")}
         entry.update(extract_status(n["body"]))
         projects_by_space.setdefault(cfg["space"], {})[key] = entry
+
+    # Văn phòng ảo (nếu mapping có "office"): cùng payload bộ não thứ hai,
+    # mọi dự án + cấu trúc Space. Action saveBrainSnapshot của Văn phòng nhận
+    # generatedAt, không nhận schema: payload sinh đúng schema action để
+    # đẩy nguyên văn JSON, không đổi trường tay.
+    office = mapping.get("office", {})
+    payloads_office = None
+    if office.get("space"):
+        all_projects = {}
+        for space_projects in projects_by_space.values():
+            all_projects.update(space_projects)
+        floors, seen = [], {}
+        for e in all_projects.values():
+            fk = (e["mang"], e["dau_muc"])
+            if fk not in seen:
+                seen[fk] = {"mang": e["mang"], "dau_muc": e["dau_muc"], "projects": []}
+                floors.append(seen[fk])
+            seen[fk]["projects"].append(e["key"])
+        rooms = [{"key": e["key"], "mang": e["mang"], "dau_muc": e["dau_muc"],
+                  "title": e["note_title"], "sub_seats": 4,
+                  "area_units": 2 + min(len(e.get("doing", [])), 4)}
+                 for e in all_projects.values()]
+        office_basis = {"schema": 1, "projects": all_projects, "floors": floors,
+                        "rooms": rooms}
+        payloads_office = (f"{office['space']}.json",
+                           {"generatedAt": None, "hash": sha(office_basis),
+                            "projects": all_projects, "floors": floors,
+                            "rooms": rooms}, office_basis)
 
     generated_at = datetime.now().astimezone().isoformat(timespec="seconds")
     payloads = {}  # slug -> (filename, content_dict, hash_basis)
@@ -163,7 +199,11 @@ def main():
                             "hash": sha(basis), "projects": basis["projects"]},
                            basis)
 
-    # Nghiên cứu: meta + notes chia chunk <= 20KB
+    if payloads_office:
+        fn, content, basis = payloads_office
+        content["generatedAt"] = generated_at
+        payloads[mapping["office"]["space"]] = (fn, content, basis)
+    # Khu xem bộ não thứ hai: meta + notes chia chunk <= 20KB
     ordered = [notes[k] for k in sorted(notes)]
     chunks, cur = [], []
     for n in ordered:

@@ -3,7 +3,15 @@
   "vault": "~/workspace/second-brain",
   "viewer_space": "muc-xem-bo-nao",
   "projects": {
-    "viec-mau": {"note": "02-du-an/viec-mau", "space": "muc-cong-viec"}
+    "viec-mau": {
+      "note": "02-du-an/viec-mau",
+      "space": "muc-cong-viec",
+      "mang": "muc-cong-viec",
+      "dau_muc": "Dau muc mau"
+    }
   },
-  "aliases": {}
+  "aliases": {},
+  "office": {
+    "space": "van-phong-ao"
+  }
 }
